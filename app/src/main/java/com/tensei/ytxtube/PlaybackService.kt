@@ -206,6 +206,16 @@ class PlaybackService : MediaSessionService() {
 }
 
 
+/**
+ * Videos whose direct streams were refused twice in a row. They are replayed from YouTube's HLS
+ * manifest instead, whose segments do not depend on the same per-stream token.
+ */
+object HlsFallback {
+    private val ids = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    fun add(id: String): Boolean = ids.add(id)
+    fun contains(id: String): Boolean = ids.contains(id)
+}
+
 object StreamRecovery {
 
     var recovering by mutableStateOf<String?>(null)
@@ -241,7 +251,13 @@ private class StreamRecoverer(
         val id = item.mediaId
         val position = player.currentPosition
         if (id == lastId && position < lastPositionMs + PROGRESS_MS) {
-            Log.w("DyllTube", "stream refused again for $id at ${position / 1000}s; giving up")
+            val hls = StreamCache.get(id)?.hlsUrl?.ifBlank { null }
+            if (hls != null && HlsFallback.add(id)) {
+                Log.w("DyllTube", "stream refused again for $id at ${position / 1000}s; switching to HLS")
+                main.post { resume(item, position) }
+            } else {
+                Log.w("DyllTube", "stream refused again for $id at ${position / 1000}s; giving up")
+            }
             return
         }
         lastId = id
@@ -508,7 +524,7 @@ private class YouTubeMediaSourceFactory(context: Context) : MediaSource.Factory 
         // HLS is a live fallback only. A VOD HLS manifest carries just YouTube's default audio
         // track, so using it for normal videos silently ignored both the picked language and the
         // picked quality. VOD goes through the generated DASH/progressive path below.
-        if (isLive && !hlsUrl.isNullOrBlank()) {
+        if ((isLive || HlsFallback.contains(mediaItem.mediaId)) && !hlsUrl.isNullOrBlank()) {
             Log.i("DyllTube", "media source ${mediaItem.mediaId}: playing live HLS stream from $hlsUrl")
             return HlsMediaSource.Factory(dataSourceFactory).createMediaSource(
                 MediaItem.Builder()
