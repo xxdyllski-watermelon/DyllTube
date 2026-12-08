@@ -70,12 +70,13 @@ object GlassSettings {
 
     private var prefs: SharedPreferences? = null
 
-    var enabled by mutableStateOf(true)
+    // Off by default: the refractive shaders cost a lot of GPU time and make scrolling stutter on mid-range phones.
+    var enabled by mutableStateOf(false)
         private set
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).also { prefs = it }
-        enabled = p.getBoolean(KEY, true)
+        enabled = p.getBoolean(KEY, false)
         GlassQuality.setEnabled(enabled)
     }
 

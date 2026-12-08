@@ -479,6 +479,25 @@ object Account {
     internal fun clientVersion() = clientVersion
     internal fun visitorData() = visitorData
 
+    private val guestLock = Any()
+    @Volatile private var guestAttemptAt = 0L
+
+    /**
+     * Signed-out requests used to go out with no visitor id at all, so YouTube treated every call as a
+     * brand-new unknown client. Fetch a real guest visitor id (and the current web client version) once,
+     * the same way a browser does, and retry at most once a minute if that fails.
+     */
+    internal fun ensureGuestSession() {
+        if (visitorData != null) return
+        synchronized(guestLock) {
+            if (visitorData != null) return
+            val now = System.currentTimeMillis()
+            if (now - guestAttemptAt < 60_000L) return
+            guestAttemptAt = now
+            refreshClientConfig()
+        }
+    }
+
     internal fun cookieHeader(): String = synchronized(cookies) { cookies.entries.joinToString("; ") { "${it.key}=${it.value}" } }
 
 
@@ -564,6 +583,7 @@ object InnerTube {
 
     internal fun post(endpoint: String, body: JSONObject, anonymous: Boolean = false): JSONObject {
         val auth = if (anonymous) null else Account.authorization() ?: throw NotSignedInException()
+        if (auth == null) Account.ensureGuestSession()
         body.put(
             "context",
             JSONObject().put(

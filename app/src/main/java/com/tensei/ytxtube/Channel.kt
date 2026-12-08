@@ -76,6 +76,9 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
         private set
     var loading by mutableStateOf(true)
         private set
+    /** True when the next page could not be fetched after a few tries; the screen then offers a manual retry. */
+    var loadMoreFailed by mutableStateOf(false)
+        private set
     var error by mutableStateOf<String?>(null)
         private set
     var subscribed by mutableStateOf<Boolean?>(null)
@@ -199,16 +202,36 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
 
     fun loadMore() {
         val d = details ?: return
-        val page = next ?: return
-        if (loading) return
+        if (next == null || loading) return
         loading = true
+        loadMoreFailed = false
         scope.launch {
-            runCatching { YouTube.channelVideos(d, page) }
-                .onSuccess { p ->
-                    val seen = videos.mapTo(HashSet()) { it.id }
-                    videos = videos + p.videos.filter { seen.add(it.id) }
-                    next = p.next
+            var failures = 0
+            var emptyPages = 0
+            while (true) {
+                val page = next ?: break
+                val p = runCatching { YouTube.channelVideos(d, page) }.getOrNull()
+                if (p == null) {
+                    failures++
+                    if (failures >= 3) {
+                        loadMoreFailed = true
+                        break
+                    }
+                    kotlinx.coroutines.delay(800L * failures)
+                    continue
                 }
+                val seen = videos.mapTo(HashSet()) { it.id }
+                val fresh = p.videos.filter { seen.add(it.id) }
+                videos = videos + fresh
+                next = p.next
+                if (fresh.isNotEmpty()) break
+                // A page with nothing new used to stall the list forever; keep going to the next page.
+                emptyPages++
+                if (emptyPages >= 6) {
+                    if (next != null) loadMoreFailed = true
+                    break
+                }
+            }
             loading = false
         }
     }
@@ -297,10 +320,10 @@ fun ChannelScreen(
     val nearEnd by remember {
         derivedStateOf { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= list.layoutInfo.totalItemsCount - 4 }
     }
-    LaunchedEffect(nearEnd, state.activeTab, state.videos.size, state.shorts.size) {
+    LaunchedEffect(nearEnd, state.activeTab, state.videos.size, state.shorts.size, state.loadMoreFailed) {
         if (!nearEnd) return@LaunchedEffect
         when (state.activeTab) {
-            ChannelTab.Videos -> if (state.videos.isNotEmpty()) state.loadMore()
+            ChannelTab.Videos -> if (state.videos.isNotEmpty() && !state.loadMoreFailed) state.loadMore()
             ChannelTab.Shorts -> if (state.shorts.isNotEmpty()) state.loadMoreShorts()
             else -> {}
         }
@@ -376,7 +399,11 @@ fun ChannelScreen(
                         }
                         if (state.loading || state.hasMore) item {
                             Box(Modifier.fillMaxWidth().padding(28.dp), Alignment.Center) {
-                                CircularProgressIndicator(color = c.primary, strokeWidth = 4.dp, modifier = Modifier.size(32.dp))
+                                if (state.loadMoreFailed && !state.loading) {
+                                    PillButton("Load more videos", state::loadMore)
+                                } else {
+                                    CircularProgressIndicator(color = c.primary, strokeWidth = 4.dp, modifier = Modifier.size(32.dp))
+                                }
                             }
                         }
                     }

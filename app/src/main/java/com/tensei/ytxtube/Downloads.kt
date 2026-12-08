@@ -601,15 +601,22 @@ object Downloads {
         var attempts = 0
         val maxAttempts = 5
         val buffer = ByteArray(128 * 1024)
+        // YouTube slows one long request down to a crawl. Asking for the file in small slices keeps
+        // every request inside the fast start of a connection.
+        val sliceBytes = 4L * 1024 * 1024
 
         while (remote.total <= 0 || downloaded < remote.total) {
             try {
+                val sliced = remote.ranges && remote.total > 0
                 val reqBuilder = Request.Builder()
                     .url(url)
                     .header("User-Agent", Net.USER_AGENT)
                     .header("Referer", "https://www.youtube.com/")
 
-                if (downloaded > 0) {
+                if (sliced) {
+                    val sliceEnd = minOf(downloaded + sliceBytes, remote.total) - 1
+                    reqBuilder.header("Range", "bytes=$downloaded-$sliceEnd")
+                } else if (downloaded > 0) {
                     reqBuilder.header("Range", "bytes=$downloaded-")
                 }
 
@@ -622,7 +629,7 @@ object Downloads {
                     val source = body.source()
 
                     RandomAccessFile(file, "rw").use { raf ->
-                        if (isPartial && downloaded > 0) {
+                        if (isPartial) {
                             raf.seek(downloaded)
                         } else {
                             raf.seek(0)

@@ -13,6 +13,7 @@ class YtxPoTokenProvider(private val generator: PoTokenGenerator) : PoTokenProvi
     private fun resolvePoToken(videoId: String?): PoTokenResult? {
         videoId ?: return null
         return try {
+            Account.ensureGuestSession()
             val sessionId = Account.visitorData() ?: ("guest_" + System.currentTimeMillis())
             val res = generator.getWebClientPoToken(videoId, sessionId) ?: return null
             PoTokenResult(
