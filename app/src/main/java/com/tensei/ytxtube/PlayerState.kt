@@ -1044,6 +1044,8 @@ class PlayerState(private val scope: CoroutineScope) {
         override fun onRenderedFirstFrame() {
             Log.i("YTXTubeTime", "first frame +${android.os.SystemClock.elapsedRealtime() - openedAt}ms")
             firstFrameRendered = true
+            // A stream that was refused and then recovered (for example through HLS) must not keep the error card.
+            error = null
         }
 
         override fun onPlayerError(e: PlaybackException) {

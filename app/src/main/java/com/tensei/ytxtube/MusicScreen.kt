@@ -518,27 +518,10 @@ private fun MusicScreenHeader(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp, 26.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(
-                    Brush.linearGradient(
-                        listOf(Color(0xFFFF0033), Color(0xFFFF5E62)),
-                    ),
-                ),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                Icons.Rounded.MusicNote,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(17.dp),
-            )
-        }
-        Spacer(Modifier.width(10.dp))
+        BrandMark()
+        Spacer(Modifier.width(8.dp))
         Text(
-            text = "YTX Music",
+            text = "DyllMusic",
             modifier = Modifier.weight(1f),
             fontFamily = RoundedHeavy,
             fontWeight = FontWeight.Bold,

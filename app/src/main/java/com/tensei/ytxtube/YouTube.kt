@@ -356,6 +356,13 @@ object YouTube {
         })
     }
 
+    suspend fun channelUploads(channel: ChannelDetails, token: String?): FeedPage {
+        val page = InnerTube.channelUploads(channel.id, token)
+        return page.copy(videos = page.videos.map {
+            it.copy(channel = it.channel.ifBlank { channel.name }, avatar = it.avatar ?: channel.avatar, channelUrl = it.channelUrl ?: channel.url)
+        })
+    }
+
     suspend fun channelLive(channel: ChannelDetails, token: String?): FeedPage {
         val page = InnerTube.channelLive(channel.id, token)
         return page.copy(videos = page.videos.map {

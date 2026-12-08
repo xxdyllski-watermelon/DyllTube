@@ -1647,6 +1647,17 @@ object InnerTube {
         FeedPage(page.videos, page.next, header)
     }
 
+    /**
+     * Every upload of a channel through its "uploads" playlist (UC... becomes UU...). The Videos tab can
+     * stop after a handful of items; this playlist pages through the full history, 100 items at a time.
+     */
+    suspend fun channelUploads(channelId: String, continuation: String? = null): FeedPage = withContext(Dispatchers.IO) {
+        val body = if (continuation != null) JSONObject().put("continuation", continuation)
+        else JSONObject().put("browseId", "VLUU" + channelId.removePrefix("UC"))
+        val page = parseFeed(postAny("browse", body))
+        FeedPage(page.videos, page.next)
+    }
+
     suspend fun channelLive(channelId: String, continuation: String? = null): FeedPage = withContext(Dispatchers.IO) {
         val body = if (continuation != null) JSONObject().put("continuation", continuation)
         else JSONObject().put("browseId", channelId).put("params", CHANNEL_LIVE_TAB)

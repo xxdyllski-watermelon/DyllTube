@@ -59,6 +59,8 @@ import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.Page
 
 
+private const val UPLOADS_START = "uploads:start"
+
 val LocalChannelOpener = staticCompositionLocalOf<(String) -> Unit> { {} }
 
 enum class ChannelTab(val label: String) {
@@ -99,6 +101,7 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
         private set
 
     private var next: String? = null
+    private var uploads = false
     private var shortsNext: String? = null
     val hasMore get() = next != null
 
@@ -127,6 +130,11 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                         .onSuccess { p ->
                             videos = p.videos
                             next = p.next
+                            if (p.next == null && d.id.startsWith("UC")) {
+                                // Videos tab gave no way to continue: fall back to the uploads playlist.
+                                uploads = true
+                                next = UPLOADS_START
+                            }
                             p.channelHeader?.let { d = d.withHeader(it) }
                             details = d
                         }
@@ -210,10 +218,20 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
             var emptyPages = 0
             while (true) {
                 val page = next ?: break
-                val p = runCatching { YouTube.channelVideos(d, page) }.getOrNull()
+                val p = runCatching {
+                    if (uploads) YouTube.channelUploads(d, page.takeIf { it != UPLOADS_START })
+                    else YouTube.channelVideos(d, page)
+                }.getOrNull()
                 if (p == null) {
                     failures++
                     if (failures >= 3) {
+                        // The Videos tab stopped answering: carry on through the uploads playlist instead.
+                        if (!uploads && d.id.startsWith("UC")) {
+                            uploads = true
+                            next = UPLOADS_START
+                            failures = 0
+                            continue
+                        }
                         loadMoreFailed = true
                         break
                     }
@@ -221,13 +239,19 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                     continue
                 }
                 val seen = videos.mapTo(HashSet()) { it.id }
-                val fresh = p.videos.filter { seen.add(it.id) }
+                // Uploads also lists Shorts; keep this tab to regular videos.
+                val fresh = p.videos.filter { (!uploads || it.durationSec !in 1L..60L) && seen.add(it.id) }
                 videos = videos + fresh
                 next = p.next
+                if (next == null && !uploads && d.id.startsWith("UC")) {
+                    // The Videos tab ended; the uploads playlist may hold more than the tab showed.
+                    uploads = true
+                    next = UPLOADS_START
+                }
                 if (fresh.isNotEmpty()) break
                 // A page with nothing new used to stall the list forever; keep going to the next page.
                 emptyPages++
-                if (emptyPages >= 6) {
+                if (emptyPages >= 8) {
                     if (next != null) loadMoreFailed = true
                     break
                 }
@@ -323,7 +347,7 @@ fun ChannelScreen(
     LaunchedEffect(nearEnd, state.activeTab, state.videos.size, state.shorts.size, state.loadMoreFailed) {
         if (!nearEnd) return@LaunchedEffect
         when (state.activeTab) {
-            ChannelTab.Videos -> if (state.videos.isNotEmpty() && !state.loadMoreFailed) state.loadMore()
+            ChannelTab.Videos -> if (!state.loadMoreFailed) state.loadMore()
             ChannelTab.Shorts -> if (state.shorts.isNotEmpty()) state.loadMoreShorts()
             else -> {}
         }
