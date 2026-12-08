@@ -157,15 +157,15 @@ fun LiquidBottomTabs(
         if (isLightTheme) Color(0xFF0088FF)
         else Color(0xFF0091FF)
     val glassSupported = GlassQuality.effectsSupported
-    val solidContainer = if (isAmoled) Color.Black else MaterialTheme.colorScheme.surfaceContainer
+    val solidContainer = if (isAmoled) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
     val containerColor = when {
         !glassSupported -> solidContainer
         isAmoled -> Color(0xFF000000).copy(0.45f)
-        isLightTheme -> Color(0xFFFAFAFA).copy(0.4f)
-        else -> Color(0xFF121212).copy(0.4f)
+        else -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.55f)
     }
 
     val tabsBackdrop = rememberLayerBackdrop()
+    val indicatorColor = MaterialTheme.colorScheme.primaryContainer
 
     BoxWithConstraints(
         modifier,
@@ -355,8 +355,7 @@ fun LiquidBottomTabs(
                             onDrawSurface = {
                                 val progress = dampedDragAnimation.pressProgress
                                 drawRect(
-                                    if (isLightTheme) Color.Black.copy(0.12f)
-                                    else Color.White.copy(0.12f),
+                                    indicatorColor.copy(0.55f),
                                     alpha = 1f - progress
                                 )
                                 drawRect(Color.Black.copy(alpha = 0.03f * progress))
@@ -365,7 +364,7 @@ fun LiquidBottomTabs(
                     } else {
                         Modifier
                             .clip(Capsule())
-                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                            .background(MaterialTheme.colorScheme.primaryContainer)
                     }
                 )
                 .height(56f.dp)
@@ -426,7 +425,8 @@ fun RowScope.LiquidNavTab(
     onClick: () -> Unit
 ) {
     val isLightTheme = !isDarkSurface && !isSystemInDarkTheme() && ThemeSettings.mode != "dark" && ThemeSettings.mode != "amoled"
-    val contentColor = if (isLightTheme) Color.Black else Color.White
+    val contentColor = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
+        else MaterialTheme.colorScheme.onSurfaceVariant
     val active = tab == Tab.Downloads && Downloads.busy
 
     LiquidBottomTab(onClick = onClick) {

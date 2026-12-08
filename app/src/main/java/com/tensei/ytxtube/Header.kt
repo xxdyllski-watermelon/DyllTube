@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
+import androidx.compose.foundation.shape.RoundedCornerShape
 import kotlinx.coroutines.launch
 
 
@@ -115,7 +116,7 @@ fun CollapsingHeaderLayout(
 
                     alpha = if (headerPx > 0) 1f - 0.5f * (-offset.value / headerPx).coerceIn(0f, 1f) else 1f
                 }
-                .background(c.surface),
+                .background(c.surfaceContainer, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
         ) {
             CompositionLocalProvider(LocalGlassBackdrop provides headerBackdrop) { header() }
         }

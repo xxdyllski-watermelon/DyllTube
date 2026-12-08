@@ -100,6 +100,16 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
     var communityLoading by mutableStateOf(false)
         private set
 
+    /** Short status shown under the video list so a "limited list" can be diagnosed from a screenshot. */
+    var diag by mutableStateOf("")
+        private set
+    private var lastErr = ""
+    private fun updateDiag() {
+        diag = "mode=${if (uploads) "uploads" else "videos-tab"} loaded=${videos.size} " +
+            "next=${if (next != null) "yes" else "no"} failed=$loadMoreFailed" +
+            (if (lastErr.isNotEmpty()) " err=$lastErr" else "")
+    }
+
     private var next: String? = null
     private var uploads = false
     private var shortsNext: String? = null
@@ -137,8 +147,12 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                             }
                             p.channelHeader?.let { d = d.withHeader(it) }
                             details = d
+                            lastErr = "first=${p.videos.size}"
+                            updateDiag()
                         }
                         .onFailure {
+                            lastErr = (it.message ?: it.javaClass.simpleName).take(80)
+                            updateDiag()
                             details = d
                             error = YouTube.friendlyError(it)
                         }
@@ -221,7 +235,7 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                 val p = runCatching {
                     if (uploads) YouTube.channelUploads(d, page.takeIf { it != UPLOADS_START })
                     else YouTube.channelVideos(d, page)
-                }.getOrNull()
+                }.onFailure { lastErr = (it.message ?: it.javaClass.simpleName).take(80) }.getOrNull()
                 if (p == null) {
                     failures++
                     if (failures >= 3) {
@@ -243,6 +257,7 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                 val fresh = p.videos.filter { (!uploads || it.durationSec !in 1L..60L) && seen.add(it.id) }
                 videos = videos + fresh
                 next = p.next
+                lastErr = ""
                 if (next == null && !uploads && d.id.startsWith("UC")) {
                     // The Videos tab ended; the uploads playlist may hold more than the tab showed.
                     uploads = true
@@ -257,6 +272,7 @@ class ChannelState(val url: String, private val scope: CoroutineScope) {
                 }
             }
             loading = false
+            updateDiag()
         }
     }
 
@@ -284,22 +300,14 @@ fun ChannelTabStrip(selected: ChannelTab, onSelect: (ChannelTab) -> Unit, modifi
     ) {
         ChannelTab.entries.forEach { tab ->
             val isSelected = tab == selected
+            val cs = MaterialTheme.colorScheme
             val background by animateColorAsState(
-                targetValue = when {
-                    isSelected -> if (isDark || isAmoled) Color.White else Color.Black
-                    isAmoled -> Color(0xFF161616)
-                    isDark -> Color(0xFF272727)
-                    else -> Color(0xFFE5E5E5)
-                },
+                targetValue = if (isSelected) cs.primary else cs.secondaryContainer,
                 animationSpec = tween(220, easing = Motion.Emphasized),
                 label = "channelTabBackground",
             )
             val foreground by animateColorAsState(
-                targetValue = when {
-                    isSelected -> if (isDark || isAmoled) Color.Black else Color.White
-                    isDark || isAmoled -> Color.White
-                    else -> Color(0xFF0F0F0F)
-                },
+                targetValue = if (isSelected) cs.onPrimary else cs.onSecondaryContainer,
                 animationSpec = tween(180, easing = Motion.Emphasized),
                 label = "channelTabForeground",
             )
@@ -311,7 +319,7 @@ fun ChannelTabStrip(selected: ChannelTab, onSelect: (ChannelTab) -> Unit, modifi
             Box(
                 modifier = Modifier
                     .graphicsLayer { scaleX = scale; scaleY = scale }
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(if (isSelected) 20.dp else 12.dp))
                     .background(background)
                     .pressable(pressedScale = 0.94f) { onSelect(tab) }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -420,6 +428,9 @@ fun ChannelScreen(
                     ChannelTab.Videos -> {
                         items(state.videos, key = { it.id }) { video ->
                             VideoCard(video, onClick = { onOpen(video) }, modifier = Modifier.animateItem())
+                        }
+                        if (state.diag.isNotEmpty()) item {
+                            Text(state.diag, color = c.onSurfaceVariant, fontSize = 10.sp, modifier = Modifier.padding(horizontal = 16.dp))
                         }
                         if (state.loading || state.hasMore) item {
                             Box(Modifier.fillMaxWidth().padding(28.dp), Alignment.Center) {

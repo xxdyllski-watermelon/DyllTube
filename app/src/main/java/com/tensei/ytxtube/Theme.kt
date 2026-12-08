@@ -76,7 +76,21 @@ private const val SEED_DYNAMIC_KEY = "dynamic"
 
 /** Static Material 3 theme. The wallpaper-based option is added by the pickers as `null`. */
 val THEME_CHOICES = listOf(
-    ThemeChoice("Material 3", SEED_M3, isNew = true),
+    ThemeChoice("Material 3 Ungu", SEED_M3, isNew = true),
+    ThemeChoice("Biru Laut", "#0B57D0", isNew = true),
+    ThemeChoice("Langit", "#0288D1", isNew = true),
+    ThemeChoice("Tosca", "#00897B", isNew = true),
+    ThemeChoice("Hijau Daun", "#2E7D32", isNew = true),
+    ThemeChoice("Zaitun", "#6B7F2A", isNew = true),
+    ThemeChoice("Kuning Madu", "#F9A825", isNew = true),
+    ThemeChoice("Jingga", "#EF6C00", isNew = true),
+    ThemeChoice("Merah Cabai", "#D32F2F", isNew = true),
+    ThemeChoice("Mawar", "#C2185B", isNew = true),
+    ThemeChoice("Magenta", "#AB47BC", isNew = true),
+    ThemeChoice("Indigo", "#3F51B5", isNew = true),
+    ThemeChoice("Sakura", "#E57AA6", isNew = true),
+    ThemeChoice("Cokelat", "#795548", isNew = true),
+    ThemeChoice("Slate", "#546E7A", isNew = true),
 )
 
 private val M3Light = lightColorScheme(
@@ -141,6 +155,7 @@ object ThemeSettings {
         val stored = p.getString("seed", null)
         seed = when {
             stored == SEED_DYNAMIC_KEY -> if (wallpaperAvailable) null else SEED_M3
+            stored != null && THEME_CHOICES.any { it.hex == stored } -> stored
             // Old palettes (YouTube, Cream Rose, Erica...) were removed: everything else maps to Material 3.
             stored != null -> SEED_M3
             else -> if (wallpaperAvailable) null else SEED_M3
@@ -171,7 +186,8 @@ fun schemeFor(context: Context, seedHex: String?, dark: Boolean): ColorScheme =
     if (seedHex == null && ThemeSettings.wallpaperAvailable) {
         if (dark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
     } else {
-        if (dark) M3Dark else M3Light
+        if (seedHex == null || seedHex == SEED_M3) { if (dark) M3Dark else M3Light }
+        else runCatching { Palettes.scheme(seedHex, dark) }.getOrElse { if (dark) M3Dark else M3Light }
     }
 
 

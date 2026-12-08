@@ -1056,10 +1056,21 @@ class PlayerState(private val scope: CoroutineScope) {
             error = when (e.errorCode) {
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
                 PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT -> "Lost the connection. Check your network and try again."
-                PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "YouTube refused the stream. Try again."
+                PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS -> "YouTube refused the stream. Try again." + diagnosis(e)
                 else -> "This video couldn't be played."
             }
         }
+    }
+
+    /** Compact technical hint (HTTP code, host, itag, client, token flags) so repeated refusals can be diagnosed. */
+    private fun diagnosis(e: PlaybackException): String {
+        val ex = e.cause as? androidx.media3.datasource.HttpDataSource.InvalidResponseCodeException ?: return ""
+        val uri = runCatching { ex.dataSpec.uri }.getOrNull()
+        fun q(n: String) = uri?.getQueryParameter(n)
+        val host = uri?.host?.substringBefore('.') ?: "?"
+        return "\n[HTTP ${ex.responseCode} $host itag=${q("itag")} c=${q("c")} " +
+            "pot=${if (q("pot") != null) "y" else "n"} n=${if (q("n") != null) "y" else "n"} " +
+            "mime=${q("mime")} ip=${q("ip")?.take(12)}]"
     }
 
     private fun takeVideoSize(videoSize: VideoSize) {

@@ -130,6 +130,7 @@ fun ScreenHeader(
             fontSize = 22.sp,
             letterSpacing = (-0.5).sp,
             maxLines = 1,
+            color = MaterialTheme.colorScheme.primary,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { actions() }
     }

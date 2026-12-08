@@ -127,7 +127,9 @@ object LanguageSettings {
             "he" -> "IL"
             "fil" -> "PH"
             "ms" -> "MY"
-            else -> Locale.getDefault().country.ifBlank { "US" }
+            // Home/Shorts are Indonesia-focused: English or unknown locales also use ID.
+            "en" -> "ID"
+            else -> Locale.getDefault().country.ifBlank { "ID" }
         }
     }
 
