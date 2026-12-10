@@ -522,7 +522,7 @@ private class SponsorSkipper(private val player: ExoPlayer) : Player.Listener {
 private class YouTubeMediaSourceFactory(context: Context) : MediaSource.Factory {
     private val dataSourceFactory: DataSource.Factory = DefaultDataSource.Factory(
         context,
-        OkHttpDataSource.Factory(Net.client).setUserAgent(Net.USER_AGENT),
+        OkHttpDataSource.Factory(Net.mediaClient).setUserAgent(Net.USER_AGENT),
     )
     private val fallback = DefaultMediaSourceFactory(dataSourceFactory)
 

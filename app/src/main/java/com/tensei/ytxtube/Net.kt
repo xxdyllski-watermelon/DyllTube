@@ -28,6 +28,27 @@ object Net {
     }
 
 
+    /**
+     * googlevideo checks that the User-Agent matches the client that produced the URL (the `c=` query
+     * parameter). Streams rescued through IOS / VR / TV clients were being fetched with a Firefox UA,
+     * which gets HTTP 403 after the first bytes. This client fixes the UA per URL.
+     */
+    val mediaClient: OkHttpClient by lazy {
+        client.newBuilder()
+            .addInterceptor { chain ->
+                val req = chain.request()
+                val ua = when (req.url.queryParameter("c")) {
+                    "IOS" -> "com.google.ios.youtube/21.10.3 (iPhone16,2; U; CPU iOS 18_1_0 like Mac OS X;)"
+                    "ANDROID_VR" -> "com.google.android.apps.youtube.vr.oculus/1.65.10 (Linux; U; Android 12L; eureka-user Build/SQ3A.220605.009.A1) gzip"
+                    "TVHTML5" -> "Mozilla/5.0(SMART-TV; Linux; Tizen 4.0.0.2) AppleWebkit/605.1.15 (KHTML, like Gecko) SamsungBrowser/9.2 TV Safari/605.1.15"
+                    "WEB_EMBEDDED_PLAYER" -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+                    else -> null
+                }
+                chain.proceed(if (ua != null) req.newBuilder().header("User-Agent", ua).build() else req)
+            }
+            .build()
+    }
+
     @Volatile private var mediaHost: String? = null
 
     fun noteMediaHost(url: String?) {
