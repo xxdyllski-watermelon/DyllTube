@@ -21,6 +21,16 @@ object Net {
         }
         OkHttpClient.Builder()
             .dispatcher(dispatcher)
+            // googlevideo URLs are bound to the IP that asked for them (`ip=` in the URL). OkHttp mixes
+            // IPv4 and IPv6, so the API call and the stream download could leave from different addresses
+            // and get HTTP 403. Prefer IPv4 for everything so both always match.
+            .dns(object : okhttp3.Dns {
+                override fun lookup(hostname: String): List<java.net.InetAddress> {
+                    val all = okhttp3.Dns.SYSTEM.lookup(hostname)
+                    val v4 = all.filterIsInstance<java.net.Inet4Address>()
+                    return if (v4.isNotEmpty()) v4 else all
+                }
+            })
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .connectionPool(okhttp3.ConnectionPool(32, 5, TimeUnit.MINUTES))
