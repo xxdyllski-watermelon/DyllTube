@@ -85,6 +85,7 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.HighQuality
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.Bedtime
 import androidx.compose.material.icons.rounded.Lyrics
 import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.MusicNote
@@ -1162,6 +1163,7 @@ fun BitChordMusicPlayer(
     var lyrics by remember(item.id) { mutableStateOf<LyricsDoc?>(null) }
     var lyricsLoading by remember(item.id) { mutableStateOf(false) }
     var englishScript by remember(item.id) { mutableStateOf(false) }
+    var showSleepSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(item.id, showLyrics) {
         if (showLyrics && lyrics == null && !lyricsLoading) {
@@ -1224,12 +1226,12 @@ fun BitChordMusicPlayer(
                     .height(56.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = onCollapse) {
+                IconButton(onClick = onCollapse, modifier = Modifier.size(44.dp).glassCard(CircleShape)) {
                     Icon(
                         Icons.Rounded.KeyboardArrowDown,
                         contentDescription = "Collapse",
                         tint = c.onSurface,
-                        modifier = Modifier.size(32.dp),
+                        modifier = Modifier.size(30.dp),
                     )
                 }
                 Column(
@@ -1250,12 +1252,12 @@ fun BitChordMusicPlayer(
                         color = c.onSurface,
                     )
                 }
-                IconButton(onClick = { showTrackMenu = true }) {
+                IconButton(onClick = { showTrackMenu = true }, modifier = Modifier.size(44.dp).glassCard(CircleShape)) {
                     Icon(
                         Icons.Rounded.MoreVert,
                         contentDescription = "Options",
                         tint = c.onSurface,
-                        modifier = Modifier.size(24.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
@@ -1361,6 +1363,12 @@ fun BitChordMusicPlayer(
             var dragPos by remember { mutableStateOf<Float?>(null) }
             val sliderValue = dragPos ?: (currentPos.toFloat() / duration.toFloat())
 
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .glassCard(RoundedCornerShape(24.dp))
+                    .padding(horizontal = 10.dp, vertical = 2.dp),
+            ) {
             Slider(
                 value = sliderValue.coerceIn(0f, 1f),
                 onValueChange = { dragPos = it },
@@ -1398,12 +1406,17 @@ fun BitChordMusicPlayer(
                     color = c.onSurfaceVariant.copy(alpha = 0.75f),
                 )
             }
+            Spacer(Modifier.height(6.dp))
+            }
 
             Spacer(Modifier.height(12.dp))
 
 
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .glassCard(RoundedCornerShape(40.dp))
+                    .padding(horizontal = 10.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -1485,49 +1498,47 @@ fun BitChordMusicPlayer(
                 }
             }
 
-            if (!showLyrics) {
-                Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
-
-                Row(
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 2.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
+                        .glassCard(RoundedCornerShape(14.dp))
+                        .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
-
-                    Box(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(c.onSurface.copy(alpha = 0.08f))
-                            .padding(horizontal = 10.dp, vertical = 5.dp),
-                    ) {
-                        Text(
-                            "HQ AUDIO · 256 KBPS AAC",
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.8.sp,
-                            color = c.onSurfaceVariant,
-                        )
-                    }
-
-
-                    IconButton(
+                    Text(
+                        "HQ · 256K AAC",
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.6.sp,
+                        color = c.onSurfaceVariant,
+                    )
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GlassPill(
+                        icon = Icons.Rounded.Bedtime,
+                        label = if (SleepTimer.active) SleepTimer.label() else "Timer",
+                        active = SleepTimer.active,
+                        onClick = { showSleepSheet = true },
+                    )
+                    GlassPill(
+                        icon = Icons.Rounded.Lyrics,
+                        label = "Lirik",
+                        active = showLyrics,
                         onClick = { showLyrics = !showLyrics },
-                        modifier = Modifier.size(40.dp),
-                    ) {
-                        Icon(
-                            Icons.Rounded.Lyrics,
-                            contentDescription = "Lyrics",
-                            tint = if (showLyrics) c.primary else c.onSurfaceVariant.copy(alpha = 0.7f),
-                            modifier = Modifier.size(22.dp),
-                        )
-                    }
+                    )
                 }
             }
         }
     }
+
+    if (showSleepSheet) SleepTimerSheet(state = state, onDismiss = { showSleepSheet = false })
 
     if (showTrackMenu) {
         MusicTrackOptionsSheet(
@@ -1585,11 +1596,7 @@ private fun MusicLyricsPanel(
                 scaleY = s
                 translationY = (1f - entrance) * 22.dp.toPx()
             }
-            .clip(RoundedCornerShape(24.dp))
-            .background(
-                if (GlassQuality.effectsSupported) c.surfaceContainerHigh.copy(alpha = 0.8f)
-                else c.surfaceContainerHigh,
-            )
+            .glassCard(RoundedCornerShape(24.dp))
             .padding(start = 16.dp, end = 10.dp, top = 14.dp, bottom = 8.dp),
     ) {
         Column(Modifier.fillMaxSize()) {

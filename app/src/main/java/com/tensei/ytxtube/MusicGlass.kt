@@ -2,6 +2,10 @@ package com.tensei.ytxtube
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -71,3 +75,35 @@ fun Modifier.glassCard(shape: Shape = GlassCardShape): Modifier = composed {
         .background(fill)
         .border(1.dp, edge, shape)
 }
+
+/** Small frosted pill with an icon and a label (used under the music player). */
+@Composable
+fun GlassPill(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val c = MaterialTheme.colorScheme
+    val tint = if (active) c.primary else c.onSurfaceVariant
+    androidx.compose.foundation.layout.Row(
+        modifier = Modifier
+            .glassCard(RoundedCornerShape(20.dp))
+            .androidx_clickable(onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+    ) {
+        androidx.compose.material3.Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(17.dp))
+        androidx.compose.foundation.layout.Spacer(Modifier.width(6.dp))
+        androidx.compose.material3.Text(
+            label,
+            color = tint,
+            fontSize = 12.sp,
+            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+            maxLines = 1,
+        )
+    }
+}
+
+private fun Modifier.androidx_clickable(onClick: () -> Unit): Modifier =
+    this.then(Modifier.clickable(onClick = onClick))
