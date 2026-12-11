@@ -1069,7 +1069,7 @@ class PlayerState(private val scope: CoroutineScope) {
         fun q(n: String) = uri?.getQueryParameter(n)
         val host = uri?.host?.substringBefore('.') ?: "?"
         return "\n[HTTP ${ex.responseCode} $host itag=${q("itag")} c=${q("c")} " +
-            "pot=${if (q("pot") != null) "y" else "n"} n=${if (q("n") != null) "y" else "n"} " +
+            "pot=${if (q("pot") != null) "y" else "n"}${if (Net.lastPotInjected) "+inj" else ""} n=${if (q("n") != null) "y" else "n"} " +
             "mime=${q("mime")} ip=${q("ip")?.take(12)}]"
     }
 

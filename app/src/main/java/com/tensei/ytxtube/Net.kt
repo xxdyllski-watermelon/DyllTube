@@ -54,10 +54,27 @@ object Net {
                     "WEB_EMBEDDED_PLAYER" -> "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
                     else -> null
                 }
-                chain.proceed(if (ua != null) req.newBuilder().header("User-Agent", ua).build() else req)
+                var out = req
+                if (ua != null) out = out.newBuilder().header("User-Agent", ua).build()
+                // Rescued (non-web) streams came without a `pot` token and get HTTP 403. Attach the
+                // streaming PO token that belongs to the same visitor session the player request used.
+                val c = req.url.queryParameter("c")
+                if (req.url.host.endsWith("googlevideo.com") && req.url.queryParameter("pot") == null &&
+                    c in setOf("IOS", "WEB", "MWEB", "WEB_EMBEDDED_PLAYER", "TVHTML5")
+                ) {
+                    val pot = runCatching {
+                        Account.visitorData()?.let { YTXTubeApplication.poTokenGenerator?.cachedStreamingPot(it) }
+                    }.getOrNull()
+                    lastPotInjected = pot != null
+                    if (pot != null) out = out.newBuilder().url(out.url.newBuilder().addQueryParameter("pot", pot).build()).build()
+                }
+                chain.proceed(out)
             }
             .build()
     }
+
+    /** For the error card: whether the last stream request had a PO token attached by us. */
+    @Volatile var lastPotInjected = false
 
     @Volatile private var mediaHost: String? = null
 

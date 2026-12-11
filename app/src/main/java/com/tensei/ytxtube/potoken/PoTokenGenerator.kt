@@ -43,6 +43,12 @@ class PoTokenGenerator {
     }
   }
 
+  /** The streaming (googlevideo) token for [sessionId] if one is already generated and still valid. */
+  fun cachedStreamingPot(sessionId: String): String? {
+    val gen = webPoTokenGenerator ?: return null
+    return if (webPoTokenSessionId == sessionId && !gen.isExpired) webPoTokenStreamingPot else null
+  }
+
   fun getWebClientPoToken(videoId: String, sessionId: String): PoTokenResult? {
     Log.d(TAG, "getWebClientPoToken called: videoId=$videoId, sessionId=$sessionId")
     Log.d(TAG, "WebView state: supported=$webViewSupported, badImpl=$webViewBadImpl")

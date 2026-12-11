@@ -13,6 +13,7 @@ class YTXTubeApplication : Application(), ImageLoaderFactory {
 
     companion object {
         lateinit var appContext: Context
+        @Volatile var poTokenGenerator: PoTokenGenerator? = null
             private set
     }
 
@@ -28,9 +29,10 @@ class YTXTubeApplication : Application(), ImageLoaderFactory {
         NewPipe.init(NewPipeDownloader.instance)
 
 
-        val poTokenGenerator = PoTokenGenerator()
-        poTokenGenerator.initialize()
-        YoutubeStreamExtractor.setPoTokenProvider(YtxPoTokenProvider(poTokenGenerator))
+        val generator = PoTokenGenerator()
+        generator.initialize()
+        Companion.poTokenGenerator = generator
+        YoutubeStreamExtractor.setPoTokenProvider(YtxPoTokenProvider(generator))
 
 
         YoutubeStreamExtractor.setFetchIosClient(true)
