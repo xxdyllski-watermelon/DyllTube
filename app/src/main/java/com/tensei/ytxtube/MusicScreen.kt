@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -329,7 +330,7 @@ fun MusicScreen(
             var headerHeight by remember { mutableIntStateOf(0) }
             val density = LocalDensity.current
             Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().layerBackdrop(headerBackdrop)) {
+                Box(Modifier.fillMaxSize().auroraBackground().layerBackdrop(headerBackdrop)) {
                     Column(Modifier.fillMaxSize()) {
                         Spacer(Modifier.height(with(density) { headerHeight.toDp() }))
                         when {
@@ -530,7 +531,7 @@ private fun MusicScreenHeader(
             maxLines = 1,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            IconButton(onClick = onSearch) {
+            IconButton(onClick = onSearch, modifier = Modifier.size(42.dp).glassCard(CircleShape)) {
                 Icon(Icons.Rounded.Search, contentDescription = "Music Search", tint = c.onSurface)
             }
             SettingsAction(onClick = onAccount)
@@ -555,17 +556,20 @@ private fun MusicSectionHeader(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(
-                icon,
-                contentDescription = null,
-                tint = c.primary,
-                modifier = Modifier.size(18.dp),
-            )
+            Box(Modifier.size(30.dp).glassCard(CircleShape), contentAlignment = Alignment.Center) {
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = c.primary,
+                    modifier = Modifier.size(17.dp),
+                )
+            }
+            Spacer(Modifier.width(2.dp))
             Text(
                 title,
                 fontFamily = RoundedHeavy,
                 fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
+                fontSize = 20.sp,
                 letterSpacing = (-0.3).sp,
                 color = c.onSurface,
             )
@@ -741,14 +745,16 @@ private fun MusicShelfCard(
     val c = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
-            .width(152.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .pressable(pressedScale = 0.96f) { onClick() },
+            .width(170.dp)
+            .pressable(pressedScale = 0.96f) { onClick() }
+            .glassCard(RoundedCornerShape(22.dp))
+            .padding(9.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(152.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(15.dp))
                 .background(c.surfaceContainerHighest),
         ) {
             AsyncImage(
@@ -802,15 +808,17 @@ private fun MusicTrackSquareCard(
     val c = MaterialTheme.colorScheme
     Column(
         modifier = Modifier
-            .width(152.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .width(170.dp)
             .pressable(pressedScale = 0.96f) { onClick() }
-            .prefetchOnPress(video.id),
+            .prefetchOnPress(video.id)
+            .glassCard(RoundedCornerShape(22.dp))
+            .padding(9.dp),
     ) {
         Box(
             modifier = Modifier
-                .size(152.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .fillMaxWidth()
+                .aspectRatio(1f)
+                .clip(RoundedCornerShape(15.dp))
                 .background(c.surfaceContainerHighest),
         ) {
             AsyncImage(
@@ -881,7 +889,7 @@ private fun DedicatedMusicSearchView(
     Column(
         Modifier
             .fillMaxSize()
-            .background(if (isAmoled) Color.Black else c.surface)
+            .auroraBackground()
             .statusBarsPadding(),
     ) {
 
@@ -903,19 +911,7 @@ private fun DedicatedMusicSearchView(
                 modifier = Modifier
                     .weight(1f)
                     .height(44.dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(
-                        when {
-                            isAmoled -> Color(0xFF1A1A1A)
-                            isDark -> Color(0xFF222226)
-                            else -> Color(0xFFEFEFF4)
-                        },
-                    )
-                    .border(
-                        1.dp,
-                        if (isAmoled) Color(0xFF2E2E2E) else Color.Transparent,
-                        RoundedCornerShape(22.dp),
-                    )
+                    .glassCard(RoundedCornerShape(22.dp))
                     .padding(horizontal = 14.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
@@ -1072,12 +1068,7 @@ private fun DedicatedMusicSearchView(
                             items(trendingTags) { tag ->
                                 Box(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(16.dp))
-                                        .background(
-                                            if (isAmoled) Color(0xFF1E1E1E)
-                                            else if (isDark) Color(0xFF26262A)
-                                            else Color(0xFFE8E8EE),
-                                        )
+                                        .glassCard(RoundedCornerShape(16.dp))
                                         .clickable {
                                             keyboardController?.hide()
                                             onSearchSubmit(tag)
@@ -1111,8 +1102,10 @@ private fun MusicSearchResultRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .glassCard(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -1205,7 +1198,7 @@ private fun MusicMixScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(c.surface),
+            .auroraBackground(),
     ) {
         Column(Modifier.fillMaxSize()) {
             BackScreenHeader(onBack = onBack) {
@@ -1329,8 +1322,10 @@ private fun MusicMixSongRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .padding(horizontal = 12.dp, vertical = 4.dp)
+            .glassCard(RoundedCornerShape(18.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 7.dp),
+            .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
