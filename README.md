@@ -3,13 +3,12 @@
 DyllTube is a fork of [YTXTube](https://github.com/Koustubh12345/YTXTube) (itself based on [FlashTube](https://github.com/JustaThinker/FlashTube)), licensed under **GPL-3.0**.
 Original copyright and credit belong to the upstream authors; see `LICENSE`.
 
-## Changes from YTXTube 2.2.0
+## Whats New? 
 
-- Renamed to **DyllTube** (new application id `com.dyll.dylltube`).
+- **DyllTube** (new application id `com.dyll.dylltube`).
 - **Google sign-in removed.** The app is always signed out; sessions saved by older builds are erased on start.
   Features that need an account (Library, subscriptions, likes, Watch later, comments, live chat) are gone or read-only.
-- **Old colour themes removed**, replaced by a **Material 3** theme: wallpaper-based Material You colours (Android 12+) and the Material 3 baseline scheme, in light, dark and AMOLED.
-- In-app updater disabled so it can never install upstream YTXTube releases.
+- **Old colour themes removed**, replaced by a **Material 3** theme: wallpaper-based Material You colours (Android 12+) and the Material 3 baseline scheme, dark and AMOLED. Have 15 pallete color theme on settings, - add **Liquid Glass style Home, Music, Short and Download. See all features on Settings**.
 - Upstream release keystore removed; sign your own builds.
 
 ## Build
@@ -17,9 +16,6 @@ Original copyright and credit belong to the upstream authors; see `LICENSE`.
 ```
 ./gradlew :app:assembleRelease
 ```
-
-The APK is written to `app/build/outputs/apk/release/app-release.apk`.
-To sign with your own key, put a keystore at `app/release.keystore` and set `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
 
 ## Base [FlashTube](https://github.com/JustaThinker/FlashTube)
 
