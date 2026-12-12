@@ -874,7 +874,7 @@ fun SearchScreen(
         }, 120)
         state.submit()
     }
-    Box(Modifier.fillMaxSize().background(c.surface).overlayTouchBlock()) {
+    Box(Modifier.fillMaxSize().auroraBackground().overlayTouchBlock()) {
 
     CollapsingHeaderLayout(
         resetKey = scrollToTop to state.generation,
@@ -884,8 +884,7 @@ fun SearchScreen(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp)
-                        .clip(CircleShape)
-                        .background(c.surfaceContainerHigh)
+                        .glassCard(CircleShape)
                         .padding(start = 16.dp, end = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

@@ -246,7 +246,7 @@ fun AppearanceSettings() {
         Text("Appearance", fontFamily = RoundedHeavy, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("system" to "System", "light" to "Light", "dark" to "Dark", "amoled" to "AMOLED").forEach { (key, label) ->
+            listOf("dark" to "Dark", "amoled" to "AMOLED").forEach { (key, label) ->
                 val on = ThemeSettings.mode == key
                 Box(
                     Modifier

@@ -145,7 +145,7 @@ object ThemeSettings {
     var seed by mutableStateOf<String?>(null)
         private set
 
-    var mode by mutableStateOf("system")
+    var mode by mutableStateOf("dark")
         private set
     var useSystemFont by mutableStateOf(false)
         private set
@@ -160,7 +160,8 @@ object ThemeSettings {
             stored != null -> SEED_M3
             else -> if (wallpaperAvailable) null else SEED_M3
         }
-        mode = p.getString("mode", "system") ?: "system"
+        // System and Light were removed: any old value falls back to Dark.
+        mode = p.getString("mode", "dark")?.takeIf { it == "amoled" } ?: "dark"
         useSystemFont = p.getBoolean("use_system_font", false)
     }
 
@@ -193,9 +194,7 @@ fun schemeFor(context: Context, seedHex: String?, dark: Boolean): ColorScheme =
 
 @Composable
 fun isDarkTheme(): Boolean = when (ThemeSettings.mode) {
-    "dark", "amoled" -> true
-    "light" -> false
-    else -> isSystemInDarkTheme()
+    else -> true
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

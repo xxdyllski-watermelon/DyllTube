@@ -662,9 +662,7 @@ private fun AppearanceThemeContent(context: Context) {
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
             listOf(
-                "system" to I18n.t("theme_system", "System"),
                 "dark" to I18n.t("theme_dark", "Dark"),
-                "light" to I18n.t("theme_light", "Light"),
                 "amoled" to I18n.t("theme_amoled", "AMOLED"),
             ).forEach { (mode, label) ->
                 val on = ThemeSettings.mode == mode
@@ -1569,7 +1567,7 @@ private fun StorageUsageContent(context: Context, onCacheCleared: () -> Unit) {
                     scope.launch {
                         withContext(Dispatchers.IO) {
                             StreamCache.invalidateAll()
-                            Downloads.deleteAllDownloadsAndWork()
+                            // Only caches are cleared; downloaded videos and music are never touched.
                             runCatching {
                                 context.cacheDir.deleteRecursively()
                                 context.externalCacheDir?.deleteRecursively()
@@ -1579,7 +1577,7 @@ private fun StorageUsageContent(context: Context, onCacheCleared: () -> Unit) {
                             withContext(Dispatchers.Main) {
                                 storageData = fresh
                                 isClearing = false
-                                clearedNotice = I18n.t("cache_cleared_notice", "Cache & downloads cleared!")
+                                clearedNotice = "Cache dibersihkan. Unduhan tetap aman."
                                 onCacheCleared()
                             }
                         }
@@ -1605,7 +1603,7 @@ private fun StorageUsageContent(context: Context, onCacheCleared: () -> Unit) {
                 }
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = clearedNotice ?: I18n.t("clear_cache_downloads", "Clear DyllTube Cache & Downloads"),
+                    text = clearedNotice ?: "Hapus Cache DyllTube (unduhan aman)",
                     color = Color(0xFFEF5350),
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 12.5.sp,
