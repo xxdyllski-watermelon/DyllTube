@@ -580,7 +580,7 @@ fun YtxTubeApp() {
             Modifier
                 .fillMaxSize()
                 .layerBackdrop(pageBackdrop)
-                .background(c.surface)
+                .auroraBackground()
                 .graphicsLayer {
                     rotationY = appFlipRotation.value
                     cameraDistance = 16f

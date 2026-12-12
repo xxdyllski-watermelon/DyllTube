@@ -40,6 +40,7 @@ class YTXTubeApplication : Application(), ImageLoaderFactory {
         ThemeSettings.init(this)
         HdrSupport.init(this)
         QualityPreference.init(this)
+        AudioQualityPreference.init(this)
         PlaybackSpeed.init(this)
         AudioOnly.init(this)
         AudioTrackPreference.init(this)
@@ -68,6 +69,7 @@ class YTXTubeApplication : Application(), ImageLoaderFactory {
 
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .crossfade(180)
+        .components { add(ThumbnailFallback()) }
         .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.25).build() }
         .build()
 }

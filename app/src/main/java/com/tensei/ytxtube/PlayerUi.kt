@@ -786,13 +786,13 @@ fun LiquidMiniPlayer(
 
     val glassOn = GlassQuality.effectsSupported
     val glassTint = when {
-        !glassOn -> if (isAmoled) Color.Black else c.surfaceContainerHigh
+        !glassOn -> if (isAmoled) Color.Black.copy(alpha = 0.85f) else c.surfaceContainerHigh.copy(alpha = 0.84f)
         isAmoled -> Color(0xFF000000).copy(alpha = 0.6f)
         isDark -> Color(0xFF16161A).copy(alpha = 0.65f)
         else -> Color(0xFFFFFFFF).copy(alpha = 0.72f)
     }
     val glassBorder = when {
-        !glassOn -> c.outlineVariant
+        !glassOn -> if (isDark) Color.White.copy(alpha = 0.22f) else Color.White.copy(alpha = 0.85f)
         isAmoled -> Color(0xFF333333).copy(alpha = 0.7f)
         isDark -> Color(0xFFFFFFFF).copy(alpha = 0.14f)
         else -> Color(0xFF000000).copy(alpha = 0.08f)
@@ -1164,6 +1164,7 @@ fun BitChordMusicPlayer(
     var lyricsLoading by remember(item.id) { mutableStateOf(false) }
     var englishScript by remember(item.id) { mutableStateOf(false) }
     var showSleepSheet by remember { mutableStateOf(false) }
+    var showAudioSheet by remember { mutableStateOf(false) }
 
     LaunchedEffect(item.id, showLyrics) {
         if (showLyrics && lyrics == null && !lyricsLoading) {
@@ -1507,13 +1508,19 @@ fun BitChordMusicPlayer(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val audioLabel = remember(item.id, AudioQualityPreference.mode, state.isPlaying) {
+                    AudioQualityPreference.describe(
+                        StreamCache.get(item.id)?.let { StreamSelection.selectAudio(it) },
+                    )
+                }
                 Box(
                     modifier = Modifier
                         .glassCard(RoundedCornerShape(14.dp))
+                        .clickable { showAudioSheet = true }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                 ) {
                     Text(
-                        "HQ · 256K AAC",
+                        audioLabel,
                         fontSize = 10.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.6.sp,
@@ -1538,6 +1545,12 @@ fun BitChordMusicPlayer(
         }
     }
 
+    if (showAudioSheet) {
+        AudioQualitySheet(
+            playingLabel = AudioQualityPreference.describe(StreamCache.get(item.id)?.let { StreamSelection.selectAudio(it) }),
+            onDismiss = { showAudioSheet = false },
+        )
+    }
     if (showSleepSheet) SleepTimerSheet(state = state, onDismiss = { showSleepSheet = false })
 
     if (showTrackMenu) {

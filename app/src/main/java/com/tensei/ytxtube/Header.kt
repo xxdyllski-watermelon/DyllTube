@@ -116,7 +116,7 @@ fun CollapsingHeaderLayout(
 
                     alpha = if (headerPx > 0) 1f - 0.5f * (-offset.value / headerPx).coerceIn(0f, 1f) else 1f
                 }
-                .background(c.surfaceContainer, RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
+                .background(c.surfaceContainer.copy(alpha = 0.80f), RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)),
         ) {
             CompositionLocalProvider(LocalGlassBackdrop provides headerBackdrop) { header() }
         }

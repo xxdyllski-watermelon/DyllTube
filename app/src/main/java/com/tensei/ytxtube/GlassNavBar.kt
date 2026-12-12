@@ -157,7 +157,7 @@ fun LiquidBottomTabs(
         if (isLightTheme) Color(0xFF0088FF)
         else Color(0xFF0091FF)
     val glassSupported = GlassQuality.effectsSupported
-    val solidContainer = if (isAmoled) Color.Black else MaterialTheme.colorScheme.surfaceContainerHigh
+    val solidContainer = if (isAmoled) Color.Black.copy(0.85f) else MaterialTheme.colorScheme.surfaceContainerHigh.copy(0.82f)
     val containerColor = when {
         !glassSupported -> solidContainer
         isAmoled -> Color(0xFF000000).copy(0.45f)

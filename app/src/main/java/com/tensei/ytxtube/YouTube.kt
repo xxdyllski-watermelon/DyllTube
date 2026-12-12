@@ -855,11 +855,12 @@ object StreamSelection {
         if (tracks.isEmpty()) return null
         val wanted = AudioTrackPreference.key
         if (wanted != null) {
-            tracks.firstOrNull { it.key == wanted }?.let { return it.stream }
+            tracks.firstOrNull { it.key == wanted }?.let { return AudioQualityPreference.pickEncoding(info, it.stream) }
             // Preferences written by the old key format carried the itag as a suffix.
-            tracks.firstOrNull { wanted.startsWith(it.key) }?.let { return it.stream }
+            tracks.firstOrNull { wanted.startsWith(it.key) }?.let { return AudioQualityPreference.pickEncoding(info, it.stream) }
         }
-        return tracks.firstOrNull { it.isOriginal }?.stream ?: tracks.first().stream
+        val base = tracks.firstOrNull { it.isOriginal }?.stream ?: tracks.first().stream
+        return AudioQualityPreference.pickEncoding(info, base)
     }
 
     /**

@@ -355,9 +355,11 @@ fun VideoCard(video: VideoItem, onClick: () -> Unit, modifier: Modifier = Modifi
             .fillMaxWidth()
             .prefetchOnPress(video.id)
             .pressable(pressedScale = 0.98f, onLongClick = { menu(video) }, onClick = onClick)
-            .padding(bottom = 16.dp),
+            .padding(horizontal = 12.dp, vertical = 6.dp)
+            .glassCard(RoundedCornerShape(26.dp))
+            .padding(8.dp),
     ) {
-        Box(Modifier.fillMaxWidth()) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp))) {
             Thumbnail(
                 video.thumbnail,
                 Modifier.fillMaxWidth().aspectRatio(16f / 9f),
@@ -370,7 +372,7 @@ fun VideoCard(video: VideoItem, onClick: () -> Unit, modifier: Modifier = Modifi
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 12.dp, end = 4.dp, top = 12.dp),
+                .padding(start = 4.dp, end = 0.dp, top = 10.dp, bottom = 2.dp),
             verticalAlignment = Alignment.Top,
         ) {
             val openChannel = LocalChannelOpener.current

@@ -120,15 +120,17 @@ fun HomeFilterChips(
             val isSelected = filter == selected
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(if (isSelected) 20.dp else 12.dp))
-                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
                     .pressable(pressedScale = 0.94f) { onSelect(filter) }
+                    .then(
+                        if (isSelected) Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary)
+                        else Modifier.glassCard(RoundedCornerShape(14.dp)),
+                    )
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     filter.label,
-                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 )
@@ -240,15 +242,17 @@ fun SubFilterChips(
             val isSelected = filter == selected
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(if (isSelected) 20.dp else 12.dp))
-                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.secondaryContainer)
                     .pressable(pressedScale = 0.94f) { onSelect(filter) }
+                    .then(
+                        if (isSelected) Modifier.clip(RoundedCornerShape(20.dp)).background(MaterialTheme.colorScheme.primary)
+                        else Modifier.glassCard(RoundedCornerShape(14.dp)),
+                    )
                     .padding(horizontal = 14.dp, vertical = 7.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
                     filter.label,
-                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSecondaryContainer,
+                    color = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 )
